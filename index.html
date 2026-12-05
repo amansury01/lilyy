@@ -186,7 +186,7 @@
 </head>
 <body>
 <canvas id="gl" aria-label="Interactive 3D Botanical Blooms"></canvas>
-<audio id="bgm" loop preload="auto" src="1205.AAC"></audio>
+<audio id="bgm" autoplay loop playsinline preload="auto" src="1205.AAC"></audio>
 
 <div id="hint" role="status" aria-live="polite"></div>
 <div id="flowerName" aria-live="polite">Crimson Rose</div>
@@ -556,94 +556,129 @@
     addTubeMesh(mb, pts, rads, c0, c1, 7, 0.4, 1.0);
   }
 
-  // --- Shared Spiral Rose Builder (Crimson, White, Peach) ---
-  function buildRose(cBase, cMid, cTip, style = 'classic') {
-    const mb = makeMeshBuilder();
-    const head = [0.0, 0.34, 0.14];
-    const axis = [0.06, 0.42, 0.90];
-    const fr = makeFrame(head, axis);
-    addCurvedStem(mb, [0.02, -1.75, -0.25], [-0.10, -0.65, -0.05], head, 0.044, 0.034);
-    addLeaf(mb, [-0.04, -0.55, -0.06], [-0.45, 0.55, 0.65], 0.2, 0.68, 0.22);
-    addLeaf(mb, [0.02, -0.92, -0.12], [0.55, 0.42, 0.65], -0.2, 0.62, 0.20);
+  // --- Shared Bouquet Arrangement Helpers ---
+  // Spaced 3 open blooms + 1 upper accent bud curving into a unified hand-tied stem base
+  const BOUQUET_SLOTS = [
+    { head: [-0.58, 0.72, 0.10],  axis: [-0.28, 0.36, 0.89], mid: [-0.42, -0.46, -0.08], base: [-0.05, -1.72, -0.22], s: 0.55, isBud: false, azOff: 0.25 },
+    { head: [ 0.64, 0.26, 0.18],  axis: [ 0.34, 0.28, 0.90], mid: [ 0.44, -0.62, -0.02], base: [ 0.04, -1.74, -0.20], s: 0.56, isBud: false, azOff: 1.95 },
+    { head: [-0.48, -0.38, 0.26], axis: [-0.25, 0.14, 0.96], mid: [-0.26, -1.06,  0.04], base: [-0.02, -1.76, -0.18], s: 0.50, isBud: false, azOff: 3.70 },
+    { head: [ 0.18, 0.84, -0.02], axis: [ 0.12, 0.52, 0.85], mid: [ 0.12, -0.36, -0.14], base: [ 0.02, -1.70, -0.24], s: 0.38, isBud: true,  azOff: 0.90 }
+  ];
 
-    // 5 sepals cradling the rose base
-    for (let s = 0; s < 5; s++) {
+  function addBouquetStemsAndFoliage(mb, slots, cStem0 = [0.08, 0.20, 0.09], cStem1 = [0.16, 0.34, 0.14], cLeaf0 = [0.09, 0.25, 0.11], cLeaf1 = [0.22, 0.44, 0.18], leafScale = 1.0) {
+    for (const sl of slots) {
+      const rB = sl.isBud ? 0.026 : 0.032;
+      const rT = sl.isBud ? 0.018 : 0.024;
+      addCurvedStem(mb, sl.base, sl.mid, sl.head, rB, rT, cStem0, cStem1);
+    }
+    const leaves = [
+      { o: [-0.22, -0.96, -0.04], a: [-0.75, 0.36, 0.55], az:  2.85, L: 0.64, W: 0.22 },
+      { o: [-0.30, -0.44,  0.00], a: [-0.82, 0.28, 0.50], az:  2.70, L: 0.58, W: 0.20 },
+      { o: [ 0.18, -0.94, -0.08], a: [ 0.72, 0.38, 0.58], az: -0.22, L: 0.64, W: 0.22 },
+      { o: [ 0.26, -0.44, -0.05], a: [ 0.66, 0.46, 0.59], az: -0.30, L: 0.58, W: 0.20 },
+      { o: [ 0.02, -1.26, -0.12], a: [-0.52, 0.24, 0.82], az:  2.95, L: 0.50, W: 0.18 }
+    ];
+    for (const lf of leaves) {
+      addLeaf(mb, lf.o, lf.a, lf.az, lf.L * leafScale, lf.W * leafScale, cLeaf0, cLeaf1);
+    }
+  }
+
+  function addRoseHead(mb, slot, cBase, cMid, cTip, style) {
+    const s = slot.s;
+    const fr = makeFrame(slot.head, slot.axis);
+    const isGarden = style === 'peach';
+
+    // 5 small sepals cradling each rose calyx
+    for (let k = 0; k < 5; k++) {
       addPetalMesh(mb, fr, {
-        L: 0.48, W: 0.12, az: s * TAU / 5 + 0.3, r0: 0.05,
-        phi0: 1.25, a1: 0.45, a2: 0.25, cup: 0.25, ruf: 0.05,
+        L: 0.44 * s, W: 0.11 * s, az: slot.azOff + k * TAU / 5 + 0.3, r0: 0.04 * s,
+        phi0: 1.20, a1: 0.42, a2: 0.24, cup: 0.25, ruf: 0.04,
         cBase: [0.09, 0.24, 0.10], cMid: [0.15, 0.34, 0.14], cTip: [0.22, 0.42, 0.18],
         layer: 0.8, partType: 1.0
-      }, 6, 4);
+      }, 5, 3);
     }
 
-    // Subtle velvety inner bud receptacle inside the spiral swirl
-    addSphereCap(mb, fr.pt(0, 0, 0.16), 0.070, 0.070, 0.14, cBase, cMid, 2.0, 6, 8);
+    addSphereCap(mb, fr.pt(0, 0, 0.15 * s), 0.068 * s, 0.068 * s, 0.14 * s, cBase, cMid, 2.0, 5, 7);
 
-    // Silky spiral core-to-outer petals imbricated smoothly around the bud heart
-    const total = style === 'peach' ? 36 : 34;
+    const total = slot.isBud ? 14 : (isGarden ? 28 : 26);
+    const segs = slot.isBud ? 9 : 11;
     const GA = 2.3999632;
     for (let i = 0; i < total; i++) {
       const t = i / (total - 1);
-      const az = i * GA;
-      const isGarden = style === 'peach';
-      const L = mix(0.46, isGarden ? 1.08 : 1.04, Math.pow(t, 0.72));
-      const W = mix(0.21, isGarden ? 0.68 : 0.65, Math.pow(t, 0.72));
-      const r0 = mix(0.082, 0.18, t);
-      const phi0 = mix(0.16, 0.90, Math.pow(t, 0.92));
-      const a1 = mix(0.04, 0.58, t);
-      const a2 = mix(-0.18, 0.36, t);
-      const reflex = t > 0.45 ? mix(0.0, 0.06, smooth(0.45, 1.0, t)) : 0.0;
+      const az = slot.azOff + i * GA;
+      const tPhi = slot.isBud ? t * 0.42 : t;
+      const L = mix(0.46, isGarden ? 1.08 : 1.04, Math.pow(t, 0.72)) * s;
+      const W = mix(0.22, isGarden ? 0.68 : 0.65, Math.pow(t, 0.72)) * s;
+      const r0 = mix(0.082, 0.18, tPhi) * s;
+      const phi0 = mix(0.14, 0.90, Math.pow(tPhi, 0.95));
+      const a1 = mix(0.04, 0.56, tPhi);
+      const a2 = mix(-0.18, 0.34, tPhi);
+      const reflex = (!slot.isBud && t > 0.45) ? mix(0.0, 0.055 * s, smooth(0.45, 1.0, t)) : 0.0;
 
       addPetalMesh(mb, fr, {
         L, W, az, r0,
         phi0, a1, a2, reflex,
-        cup: mix(0.44, 0.22, t),
-        ruf: isGarden ? mix(0.015, 0.055, t) : mix(0.010, 0.036, t),
-        fr: 4.5 + (i % 3) * 1.1, ph: i * 1.1,
-        tw: mix(0.50, 0.08, t) * (i % 2 ? 1 : 0.88),
+        cup: mix(0.44, 0.22, tPhi),
+        ruf: (isGarden ? mix(0.015, 0.055, tPhi) : mix(0.010, 0.036, tPhi)),
+        fr: 4.5 + (i % 3) * 1.1, ph: i * 1.1 + slot.azOff,
+        tw: mix(0.50, 0.08, tPhi) * (i % 2 ? 1 : 0.88),
         wPowA: 0.56, wPowB: 0.42, baseWidth: 0.34,
         midRib: 0.008,
-        foldPhi0: mix(0.06, 0.20, t), foldA1: 0.08, foldA2: -0.32, foldL: 0.85, foldW: 0.76,
+        foldPhi0: mix(0.06, 0.20, tPhi), foldA1: 0.08, foldA2: -0.32, foldL: 0.85, foldW: 0.76,
         cBase, cMid, cTip,
         layer: t, partType: 0.0
-      }, 15, 15);
+      }, segs, segs);
     }
+  }
+
+  // --- Shared Spiral Rose Bouquet (Crimson, White, Peach) ---
+  function buildRose(cBase, cMid, cTip, style = 'classic') {
+    const mb = makeMeshBuilder();
+    addBouquetStemsAndFoliage(mb, BOUQUET_SLOTS);
+    for (const slot of BOUQUET_SLOTS) addRoseHead(mb, slot, cBase, cMid, cTip, style);
     return mb.finish();
   }
 
-  // --- 2. Blush Peony ---
-  function buildPeony() {
-    const mb = makeMeshBuilder();
-    const head = [0.0, 0.32, 0.14];
-    const fr = makeFrame(head, [-0.05, 0.44, 0.89]);
-    addCurvedStem(mb, [0.02, -1.75, -0.25], [0.08, -0.68, -0.04], head, 0.044, 0.034);
-    addLeaf(mb, [0.02, -0.62, -0.05], [0.55, 0.45, 0.62], 0.15, 0.72, 0.26);
-    addLeaf(mb, [-0.02, -1.0, -0.14], [-0.52, 0.52, 0.60], -0.15, 0.64, 0.23);
-
-    addSphereCap(mb, head, 0.11, 0.11, 0.09, [0.92, 0.72, 0.20], [0.98, 0.86, 0.44], 2.0, 6, 8);
-
-    const total = 42, GA = 2.3999632;
+  // --- 2. Blush Peony Bouquet ---
+  function addPeonyHead(mb, slot) {
+    const s = slot.s;
+    const fr = makeFrame(slot.head, slot.axis);
+    if (!slot.isBud) {
+      addSphereCap(mb, slot.head, 0.11 * s, 0.11 * s, 0.09 * s, [0.92, 0.72, 0.20], [0.98, 0.86, 0.44], 2.0, 5, 7);
+    } else {
+      addSphereCap(mb, fr.pt(0, 0, 0.14 * s), 0.07 * s, 0.07 * s, 0.12 * s, [0.68, 0.18, 0.36], [0.92, 0.52, 0.66], 2.0, 5, 6);
+    }
+    const total = slot.isBud ? 15 : 30;
+    const segs = slot.isBud ? 9 : 10;
+    const GA = 2.3999632;
     for (let i = 0; i < total; i++) {
       const t = i / (total - 1);
-      const az = i * GA;
+      const tPhi = slot.isBud ? t * 0.45 : t;
+      const az = slot.azOff + i * GA;
       addPetalMesh(mb, fr, {
-        L: mix(0.46, 1.08, Math.pow(t, 0.68)),
-        W: mix(0.24, 0.68, Math.pow(t, 0.66)),
-        az, r0: mix(0.095, 0.19, t),
-        phi0: mix(0.28, 1.12, Math.pow(t, 0.9)),
-        a1: mix(0.18, 0.46, t),
-        a2: mix(-0.34, 0.18, t),
-        cup: mix(0.44, 0.26, t),
-        ruf: mix(0.04, 0.10, t),
-        fr: 5.5 + (i % 3) * 1.2, ph: i * 1.4,
+        L: mix(0.46, 1.08, Math.pow(t, 0.68)) * s,
+        W: mix(0.24, 0.68, Math.pow(t, 0.66)) * s,
+        az, r0: mix(0.095, 0.19, tPhi) * s,
+        phi0: mix(0.22, 1.12, Math.pow(tPhi, 0.90)),
+        a1: mix(0.14, 0.46, tPhi),
+        a2: mix(-0.34, 0.18, tPhi),
+        cup: mix(0.44, 0.26, tPhi),
+        ruf: mix(0.04, 0.10, tPhi),
+        fr: 5.5 + (i % 3) * 1.2, ph: i * 1.4 + slot.azOff,
         tw: (rand() - 0.5) * 0.20,
         wPowA: 0.56, wPowB: 0.42, baseWidth: 0.40,
         midRib: 0.008,
-        foldPhi0: mix(0.08, 0.24, t), foldA1: 0.16, foldA2: -0.42, foldL: 0.84, foldW: 0.74,
+        foldPhi0: mix(0.08, 0.24, tPhi), foldA1: 0.16, foldA2: -0.42, foldL: 0.84, foldW: 0.74,
         cBase: [0.68, 0.18, 0.36], cMid: [0.92, 0.52, 0.66], cTip: [0.99, 0.82, 0.88],
         layer: t, partType: 0.0
-      }, 14, 14);
+      }, segs, segs);
     }
+  }
+
+  function buildPeony() {
+    const mb = makeMeshBuilder();
+    addBouquetStemsAndFoliage(mb, BOUQUET_SLOTS, [0.08, 0.20, 0.09], [0.16, 0.34, 0.14], [0.09, 0.25, 0.11], [0.22, 0.44, 0.18], 1.08);
+    for (const slot of BOUQUET_SLOTS) addPeonyHead(mb, slot);
     return mb.finish();
   }
 
@@ -691,83 +726,97 @@
     return mb.finish();
   }
 
-  // --- 4. Hibiscus ---
-  function buildHibiscus() {
-    const mb = makeMeshBuilder();
-    const head = [0.0, 0.28, 0.14];
-    const fr = makeFrame(head, [0.08, 0.18, 0.98]);
-    addCurvedStem(mb, [0.0, -1.72, -0.22], [-0.14, -0.72, -0.04], head, 0.046, 0.036);
-    addLeaf(mb, [-0.06, -0.62, -0.08], [-0.52, 0.45, 0.65], 0.2, 0.72, 0.28);
-    addLeaf(mb, [0.04, -0.96, -0.14], [0.55, 0.42, 0.60], -0.2, 0.64, 0.24);
-
+  // --- 4. Hibiscus Bouquet ---
+  function addHibiscusHead(mb, slot) {
+    const s = slot.s;
+    const fr = makeFrame(slot.head, slot.axis);
     for (let i = 0; i < 5; i++) {
       addPetalMesh(mb, fr, {
-        L: 1.24, W: 0.76, az: i * TAU / 5 + 0.18, r0: 0.04,
-        phi0: 0.72, a1: 0.75, a2: 0.35,
-        cup: 0.12, ruf: 0.14, fr: 11, ph: i * 1.3,
+        L: (slot.isBud ? 0.92 : 1.18) * s,
+        W: (slot.isBud ? 0.38 : 0.74) * s,
+        az: slot.azOff + i * TAU / 5, r0: 0.03 * s,
+        phi0: slot.isBud ? 0.24 : 0.72,
+        a1: slot.isBud ? 0.14 : 0.75,
+        a2: slot.isBud ? -0.18 : 0.35,
+        cup: slot.isBud ? 0.42 : 0.12,
+        ruf: slot.isBud ? 0.03 : 0.13, fr: 10, ph: i * 1.3 + slot.azOff,
+        tw: slot.isBud ? 0.52 : 0.0,
         wPowA: 0.65, wPowB: 0.50, baseWidth: 0.20,
         foldPhi0: 0.16, foldA1: 0.24, foldA2: -0.40, foldL: 0.85, foldW: 0.62,
         cBase: [0.34, 0.01, 0.09], cMid: [0.88, 0.14, 0.34], cTip: [0.98, 0.50, 0.60],
         cStreak: [0.52, 0.02, 0.14], streakFreq: 16.0,
         layer: 0.4 + i * 0.12, partType: 0.0
-      }, 14, 12);
+      }, slot.isBud ? 9 : 12, slot.isBud ? 8 : 10);
     }
 
+    if (slot.isBud) return;
+
     const colPts = [], colRads = [];
-    for (let i = 0; i <= 10; i++) {
-      const t = i / 10;
-      const lp = [0.04 * t * t, 0.18 * t * t, 1.15 * t];
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8;
+      const lp = [0.04 * s * t * t, 0.16 * s * t * t, 1.05 * s * t];
       colPts.push(fr.pt(lp[0], lp[1], lp[2]));
-      colRads.push(mix(0.036, 0.018, t));
+      colRads.push(mix(0.034, 0.017, t) * s);
     }
-    addTubeMesh(mb, colPts, colRads, [0.74, 0.06, 0.22], [0.95, 0.42, 0.54], 7, 0.9, 2.0);
-    for (let k = 0; k < 18; k++) {
-      const t = 0.55 + (k / 18) * 0.38;
-      const th = k * 2.4;
-      const basePt = [0.04 * t * t, 0.18 * t * t, 1.15 * t];
-      const tipPt = [basePt[0] + Math.cos(th) * 0.09, basePt[1] + Math.sin(th) * 0.09, basePt[2] + 0.03];
+    addTubeMesh(mb, colPts, colRads, [0.74, 0.06, 0.22], [0.95, 0.42, 0.54], 6, 0.9, 2.0);
+    for (let k = 0; k < 14; k++) {
+      const t = 0.55 + (k / 14) * 0.38;
+      const th = k * 2.4 + slot.azOff;
+      const basePt = [0.04 * s * t * t, 0.16 * s * t * t, 1.05 * s * t];
+      const tipPt = [basePt[0] + Math.cos(th) * 0.09 * s, basePt[1] + Math.sin(th) * 0.09 * s, basePt[2] + 0.03 * s];
       const p0 = fr.pt(...basePt), p1 = fr.pt(...tipPt);
-      addTubeMesh(mb, [p0, p1], [0.008, 0.006], [0.96, 0.62, 0.48], [1.0, 0.84, 0.22], 4, 0.95, 2.0);
-      addSphereCap(mb, p1, 0.020, 0.020, 0.020, [0.96, 0.76, 0.16], [1.0, 0.92, 0.44], 2.0, 4, 5);
+      addTubeMesh(mb, [p0, p1], [0.008 * s, 0.006 * s], [0.96, 0.62, 0.48], [1.0, 0.84, 0.22], 4, 0.95, 2.0);
+      addSphereCap(mb, p1, 0.022 * s, 0.022 * s, 0.022 * s, [0.96, 0.76, 0.16], [1.0, 0.92, 0.44], 2.0, 4, 5);
     }
-    const tipBase = [0.04, 0.18, 1.15];
-    for (let s = 0; s < 5; s++) {
-      const th = s * TAU / 5;
-      const sp = fr.pt(tipBase[0] + Math.cos(th) * 0.055, tipBase[1] + Math.sin(th) * 0.055, tipBase[2] + 0.05);
-      addSphereCap(mb, sp, 0.028, 0.028, 0.022, [0.64, 0.03, 0.18], [0.88, 0.14, 0.34], 2.0, 4, 6);
+    const tipBase = [0.04 * s, 0.16 * s, 1.05 * s];
+    for (let sg = 0; sg < 5; sg++) {
+      const th = sg * TAU / 5 + slot.azOff;
+      const sp = fr.pt(tipBase[0] + Math.cos(th) * 0.055 * s, tipBase[1] + Math.sin(th) * 0.055 * s, tipBase[2] + 0.05 * s);
+      addSphereCap(mb, sp, 0.030 * s, 0.030 * s, 0.024 * s, [0.64, 0.03, 0.18], [0.88, 0.14, 0.34], 2.0, 4, 6);
     }
+  }
+
+  function buildHibiscus() {
+    const mb = makeMeshBuilder();
+    addBouquetStemsAndFoliage(mb, BOUQUET_SLOTS, [0.08, 0.20, 0.09], [0.16, 0.34, 0.14], [0.09, 0.25, 0.11], [0.22, 0.44, 0.18], 1.12);
+    for (const slot of BOUQUET_SLOTS) addHibiscusHead(mb, slot);
     return mb.finish();
   }
 
-  // --- 5. Magnolia (12 sculptural cupped porcelain-ivory petals) ---
-  function buildMagnolia() {
-    const mb = makeMeshBuilder();
-    const head = [0.0, 0.22, 0.10];
-    const fr = makeFrame(head, [0.10, 0.46, 0.88]);
-    addCurvedStem(mb, [-0.05, -1.75, -0.24], [0.12, -0.72, -0.05], head, 0.050, 0.038, [0.22, 0.15, 0.14], [0.28, 0.22, 0.16]);
-    addLeaf(mb, [0.02, -0.60, -0.06], [0.58, 0.48, 0.58], 0.15, 0.84, 0.32, [0.08, 0.24, 0.12], [0.20, 0.42, 0.19]);
-    addLeaf(mb, [-0.02, -0.98, -0.14], [-0.52, 0.48, 0.62], -0.15, 0.74, 0.28, [0.08, 0.24, 0.12], [0.20, 0.42, 0.19]);
-
-    addSphereCap(mb, fr.pt(0, 0, 0.18), 0.075, 0.075, 0.22, [0.54, 0.58, 0.22], [0.90, 0.76, 0.28], 2.0, 7, 10);
-
-    const tiers = [
-      { n: 4, off: 0.0,  L: 0.98, W: 0.36, phi0: 0.20, a1: 0.26, a2: -0.26, layer: 0.22 },
-      { n: 4, off: 0.78, L: 1.12, W: 0.43, phi0: 0.45, a1: 0.36, a2: -0.20, layer: 0.56 },
+  // --- 5. Magnolia Bouquet (spaced porcelain-ivory floral branch spray) ---
+  function addMagnoliaHead(mb, slot) {
+    const s = slot.s;
+    const fr = makeFrame(slot.head, slot.axis);
+    if (!slot.isBud) {
+      addSphereCap(mb, fr.pt(0, 0, 0.16 * s), 0.075 * s, 0.075 * s, 0.20 * s, [0.54, 0.58, 0.22], [0.90, 0.76, 0.28], 2.0, 5, 8);
+    }
+    const tiers = slot.isBud ? [
+      { n: 3, off: 0.0,  L: 0.90, W: 0.34, phi0: 0.12, a1: 0.08, a2: -0.22, layer: 0.30 },
+      { n: 3, off: 1.05, L: 0.96, W: 0.38, phi0: 0.22, a1: 0.12, a2: -0.24, layer: 0.65 }
+    ] : [
+      { n: 4, off: 0.0,  L: 0.98, W: 0.36, phi0: 0.22, a1: 0.26, a2: -0.26, layer: 0.22 },
+      { n: 4, off: 0.78, L: 1.12, W: 0.43, phi0: 0.46, a1: 0.36, a2: -0.20, layer: 0.56 },
       { n: 4, off: 0.39, L: 1.18, W: 0.47, phi0: 0.74, a1: 0.42, a2: -0.14, layer: 0.90 }
     ];
     for (const tr of tiers) {
       for (let i = 0; i < tr.n; i++) {
         addPetalMesh(mb, fr, {
-          L: tr.L, W: tr.W, az: tr.off + i * TAU / tr.n, r0: 0.06,
+          L: tr.L * s, W: tr.W * s, az: slot.azOff + tr.off + i * TAU / tr.n, r0: 0.055 * s,
           phi0: tr.phi0, a1: tr.a1, a2: tr.a2,
           cup: 0.46, ruf: 0.025,
           wPowA: 0.72, wPowB: 0.60, baseWidth: 0.24,
           foldPhi0: 0.08, foldA1: 0.18, foldA2: -0.45, foldL: 0.88, foldW: 0.75,
           cBase: [0.68, 0.28, 0.44], cMid: [0.91, 0.80, 0.85], cTip: [0.96, 0.92, 0.94],
           layer: tr.layer, partType: 0.0
-        }, 12, 10);
+        }, slot.isBud ? 9 : 11, slot.isBud ? 8 : 9);
       }
     }
+  }
+
+  function buildMagnolia() {
+    const mb = makeMeshBuilder();
+    addBouquetStemsAndFoliage(mb, BOUQUET_SLOTS, [0.22, 0.15, 0.14], [0.28, 0.22, 0.16], [0.08, 0.24, 0.12], [0.20, 0.42, 0.19], 1.10);
+    for (const slot of BOUQUET_SLOTS) addMagnoliaHead(mb, slot);
     return mb.finish();
   }
 
@@ -1456,37 +1505,77 @@
   const MusicPlayer = (() => {
     const el = document.getElementById('bgm');
     let started = false;
+    let blocked = false;
     let unbinders = [];
+    let onStateChange = null;
+
+    if (el) {
+      el.addEventListener('playing', () => {
+        started = true;
+        blocked = false;
+        clearUnlock();
+        if (onStateChange) onStateChange({ started, blocked });
+      });
+      el.addEventListener('canplay', () => {
+        if (!started && !blocked) tryPlay();
+      });
+    }
 
     function clearUnlock() {
       unbinders.forEach(fn => fn());
       unbinders = [];
     }
     function tryPlay() {
-      if (!el || typeof el.play !== 'function') return;
+      if (!el || started || typeof el.play !== 'function') return;
+      if (!el.paused) {
+        started = true;
+        blocked = false;
+        clearUnlock();
+        if (onStateChange) onStateChange({ started, blocked });
+        return;
+      }
       const p = el.play();
       if (p && typeof p.then === 'function') {
-        p.then(() => { started = true; clearUnlock(); }).catch(() => {});
+        p.then(() => {
+          started = true;
+          blocked = false;
+          clearUnlock();
+          if (onStateChange) onStateChange({ started, blocked });
+        }).catch(err => {
+          if (err && err.name === 'NotAllowedError') {
+            blocked = true;
+            if (onStateChange) onStateChange({ started, blocked });
+          }
+        });
       } else {
-        started = true; clearUnlock();
+        started = true;
+        blocked = false;
+        clearUnlock();
+        if (onStateChange) onStateChange({ started, blocked });
       }
     }
-    const events = ['pointerdown', 'touchend', 'click', 'keydown'];
+    const events = ['touchend', 'pointerup', 'click', 'keydown', 'pointerdown'];
     const onGesture = () => { tryPlay(); };
     events.forEach(ev => {
-      document.addEventListener(ev, onGesture, { passive: true });
-      unbinders.push(() => document.removeEventListener(ev, onGesture));
+      document.addEventListener(ev, onGesture, { passive: true, capture: true });
+      unbinders.push(() => document.removeEventListener(ev, onGesture, { capture: true }));
     });
     tryPlay();
 
     return {
       tryPlay,
+      isStarted: () => started,
+      isBlocked: () => blocked,
+      setOnStateChange(fn) {
+        onStateChange = fn;
+        fn({ started, blocked });
+      },
       onVisibility(hidden) {
         if (!el) return;
         if (hidden) {
           if (typeof el.pause === 'function') el.pause();
         } else if (started) {
-          tryPlay();
+          el.play().catch(() => {});
         }
       }
     };
@@ -1516,11 +1605,35 @@
   const bloomArc = document.getElementById('bloomArc');
   const btnHeart = document.getElementById('btnHeart');
 
-  hintEl.textContent = isMobile
+  const baseHint = isMobile
     ? 'Drag to orbit · Pinch to zoom · Hold for message'
     : 'Drag to orbit · Scroll to zoom · Hold for message';
-  setTimeout(() => { if (!hasInteracted) hintEl.classList.add('visible'); }, 900);
-  setTimeout(() => { hintEl.classList.remove('visible'); }, 5200);
+  const musicHint = isMobile
+    ? 'Tap anywhere for music · Drag to orbit · Hold for message'
+    : 'Click anywhere for music · Drag to orbit · Hold for message';
+  let hintTimeout = null;
+  function refreshHint() {
+    const waitMusic = MusicPlayer.isBlocked() && !MusicPlayer.isStarted();
+    hintEl.textContent = waitMusic ? musicHint : baseHint;
+    if (waitMusic) {
+      hintEl.classList.add('visible');
+      clearTimeout(hintTimeout);
+    } else if (hasInteracted) {
+      hintEl.classList.remove('visible');
+    }
+  }
+  MusicPlayer.setOnStateChange(() => refreshHint());
+  hintEl.textContent = MusicPlayer.isBlocked() ? musicHint : baseHint;
+  setTimeout(() => {
+    if (!hasInteracted || (MusicPlayer.isBlocked() && !MusicPlayer.isStarted())) {
+      hintEl.classList.add('visible');
+    }
+  }, 900);
+  hintTimeout = setTimeout(() => {
+    if (!(MusicPlayer.isBlocked() && !MusicPlayer.isStarted())) {
+      hintEl.classList.remove('visible');
+    }
+  }, 5200);
 
   let idleTimer = null;
   function wakeUI() {
