@@ -124,34 +124,6 @@
   }
   .btn svg { width: 19px; height: 19px; display: block; }
 
-  /* Subtle sound callout ring before first enable */
-  .btn.pulse-invite::after {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    border-radius: 999px;
-    border: 1px solid rgba(246, 166, 193, 0.55);
-    animation: invitePulse 2.6s ease-out infinite;
-    pointer-events: none;
-  }
-  @keyframes invitePulse {
-    0% { transform: scale(0.92); opacity: 0.7; }
-    75%, 100% { transform: scale(1.22); opacity: 0; }
-  }
-
-  /* Animated audio wave bars */
-  .eq-bar {
-    transform-origin: center bottom;
-    transform-box: fill-box;
-    transition: opacity 0.25s ease;
-  }
-  #btnSound.active .eq-bar-1 { animation: eq1 1.05s ease-in-out infinite alternate; }
-  #btnSound.active .eq-bar-2 { animation: eq2 0.85s ease-in-out infinite alternate; }
-  #btnSound.active .eq-bar-3 { animation: eq3 1.2s ease-in-out infinite alternate; }
-  @keyframes eq1 { from { transform: scaleY(0.35); } to { transform: scaleY(1.0); } }
-  @keyframes eq2 { from { transform: scaleY(0.95); } to { transform: scaleY(0.42); } }
-  @keyframes eq3 { from { transform: scaleY(0.45); } to { transform: scaleY(0.92); } }
-
   /* Progress ring around Bloom button */
   #bloomRing {
     position: absolute;
@@ -170,13 +142,6 @@
     transition: opacity 0.35s ease;
   }
   #btnBloom.blooming #bloomRing circle { opacity: 0.72; }
-
-  .divider {
-    width: 1px;
-    height: 20px;
-    background: rgba(255, 224, 238, 0.12);
-    margin: 0 2px;
-  }
 
   /* Desktop hover tooltips */
   @media (hover: hover) and (pointer: fine) {
@@ -201,147 +166,18 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
-    #ui.open .btn::before { opacity: 0 !important; }
-  }
-
-  /* Settings popover */
-  #popover {
-    width: min(268px, calc(100vw - 28px));
-    padding: 13px 14px;
-    border-radius: 18px;
-    background: rgba(14, 10, 22, 0.76);
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px) saturate(150%);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-    pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.22s ease;
-  }
-  #ui.open #popover {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
-  }
-  .pop-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .pop-label {
-    font-size: 11.5px;
-    letter-spacing: 0.03em;
-    color: var(--text-dim);
-  }
-  .swatches {
-    display: flex;
-    gap: 8px;
-  }
-  .swatch {
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    border: 1.5px solid rgba(255, 255, 255, 0.22);
-    cursor: pointer;
-    padding: 0;
-    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-  .swatch:hover { transform: scale(1.1); }
-  .swatch.active {
-    border-color: #fff;
-    box-shadow: 0 0 0 2px rgba(246, 166, 193, 0.55);
-  }
-  .seg {
-    display: flex;
-    padding: 2px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .seg button {
-    border: none;
-    background: transparent;
-    color: var(--text-dim);
-    font-size: 11px;
-    padding: 5px 9px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
-  }
-  .seg button.active {
-    background: rgba(246, 166, 193, 0.22);
-    color: var(--text);
-  }
-  .reset-link {
-    width: 100%;
-    padding: 7px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 224, 238, 0.12);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    font-size: 11.5px;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-  }
-  .reset-link:hover { background: rgba(246, 166, 193, 0.14); }
-  .pop-foot {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10.5px;
-    color: rgba(255, 232, 242, 0.4);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .btn.pulse-invite::after, #btnSound.active .eq-bar { animation: none; }
   }
 </style>
 </head>
 <body>
 <canvas id="gl" aria-label="Interactive 3D Stargazer Lilies"></canvas>
+<audio id="bgm" loop preload="auto" src="Dekha%20Hazaro%20Dafaa%20-%20Rustom%20%20%20Akshay%20Kumar%20%26%20Ileana%20D'cruz%20%20Arijit%20Singh%20%26%20Palak%20%20Jeet%20Gannguli.mp3"></audio>
 
 <div id="hint" role="status" aria-live="polite"></div>
+<span id="srMsg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap" aria-live="polite"></span>
 
 <div id="ui">
-  <div id="popover" aria-hidden="true">
-    <div class="pop-row">
-      <span class="pop-label">Atmosphere</span>
-      <div class="swatches" id="moodSwatches">
-        <button class="swatch active" data-mood="0" title="Midnight Stargazer" aria-label="Midnight Stargazer atmosphere" style="background:radial-gradient(circle at 32% 30%,#ff4d88,#160728 76%)"></button>
-        <button class="swatch" data-mood="1" title="Rose Dusk" aria-label="Rose Dusk atmosphere" style="background:radial-gradient(circle at 32% 30%,#ff87a2,#340d1e 76%)"></button>
-        <button class="swatch" data-mood="2" title="Moonlit Pearl" aria-label="Moonlit Pearl atmosphere" style="background:radial-gradient(circle at 32% 30%,#e6d7ff,#0c1528 76%)"></button>
-      </div>
-    </div>
-    <div class="pop-row">
-      <span class="pop-label">Graphics</span>
-      <div class="seg" id="qualitySeg">
-        <button data-q="auto" class="active">Auto</button>
-        <button data-q="rich">Rich</button>
-        <button data-q="smooth">Smooth</button>
-      </div>
-    </div>
-    <button class="reset-link" id="btnReset">Center Bouquet View</button>
-    <div class="pop-foot">
-      <span id="tierLabel">Tier: Auto</span>
-      <span id="fpsLabel">60 fps</span>
-    </div>
-  </div>
-
   <div id="dock" role="toolbar" aria-label="Bouquet controls">
-    <button class="btn pulse-invite" id="btnSound" data-tip="Soundscape" aria-label="Toggle romantic soundscape" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4.5 9.8v4.4a.8.8 0 0 0 .8.8h2.6l4.2 3.3a.6.6 0 0 0 1-.47V6.07a.6.6 0 0 0-1-.47L7.9 9H5.3a.8.8 0 0 0-.8.8Z"/>
-        <line class="eq-bar eq-bar-1" x1="16" y1="9.5" x2="16" y2="14.5"/>
-        <line class="eq-bar eq-bar-2" x1="18.6" y1="7.5" x2="18.6" y2="16.5"/>
-        <line class="eq-bar eq-bar-3" x1="21.2" y1="10" x2="21.2" y2="14"/>
-      </svg>
-    </button>
-
     <button class="btn" id="btnBloom" data-tip="Fold / Bloom" aria-label="Fold or unfurl lilies">
       <svg id="bloomRing" viewBox="0 0 38 38"><circle id="bloomArc" cx="19" cy="19" r="17.5" stroke-dasharray="109.96" stroke-dashoffset="109.96"/></svg>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -352,19 +188,9 @@
       </svg>
     </button>
 
-    <button class="btn" id="btnHeart" data-tip="Gather Starlight" aria-label="Gather fireflies into a heart halo" aria-pressed="false">
+    <button class="btn" id="btnHeart" data-tip="Reveal Message" aria-label="Form romantic message above bouquet" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 20.2s-6.8-4.3-8.7-8.4C1.8 8.6 3.8 5 7.2 5c2 0 3.6 1.1 4.8 2.8C13.2 6.1 14.8 5 16.8 5c3.4 0 5.4 3.6 3.9 6.8-1.9 4.1-8.7 8.4-8.7 8.4Z"/>
-      </svg>
-    </button>
-
-    <div class="divider" aria-hidden="true"></div>
-
-    <button class="btn" id="btnSettings" data-tip="Atmosphere & Quality" aria-label="Open atmosphere and quality settings" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m12 3 1.5 4.2L17.7 8.7l-4.2 1.5L12 14.4l-1.5-4.2-4.2-1.5 4.2-1.5L12 3Z"/>
-        <path d="M18.5 15.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/>
-        <path d="M5.5 14l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6Z"/>
       </svg>
     </button>
   </div>
@@ -386,52 +212,25 @@
   function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
   const rnd = (a, b) => a + rand() * (b - a);
 
-  // --- Device profiling & adaptive quality configuration ---
+  // --- Locked Rich Graphics & Rose Dusk Atmosphere ---
   const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   const isMobileUA = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const isMobile = isCoarse || isMobileUA;
-  const cores = navigator.hardwareConcurrency || 4;
-  const mem = navigator.deviceMemory || (isMobile ? 4 : 8);
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const TIERS = {
-    eco: {
-      name: 'Smooth', density: 0.34, dprCap: 1.15, psBoost: 1.56,
-      bloomMode: 0, stars: 65, fireflies: 80, petals: 14, trailMax: 72
-    },
-    balanced: {
-      name: 'Balanced', density: 0.58, dprCap: 1.5, psBoost: 1.24,
-      bloomMode: 1, stars: 105, fireflies: 145, petals: 24, trailMax: 120
-    },
     high: {
       name: 'Rich', density: 0.90, dprCap: 2.0, psBoost: 1.0,
       bloomMode: 2, stars: 165, fireflies: 220, petals: 36, trailMax: 160
     }
   };
 
-  function detectInitialTier() {
-    if (!isMobile && cores >= 6 && mem >= 6) return 'high';
-    if (isMobile && (cores <= 4 || mem <= 3 || Math.min(innerWidth, innerHeight) <= 380)) return 'eco';
-    return isMobile ? 'balanced' : 'high';
-  }
+  const cfg = { ...TIERS.high };
+  const buildDensity = TIERS.high.density;
 
-  let qualitySetting = 'auto'; // 'auto' | 'rich' | 'smooth'
-  let activeTierKey = detectInitialTier();
-  let cfg = { ...TIERS[activeTierKey] };
-  const buildDensity = TIERS[activeTierKey].density;
-
-  // Mood palettes
+  // Locked Atmosphere: Center option (Rose Dusk)
   const MOODS = [
-    { // 0: Midnight Stargazer
-      skyTop: [0.008, 0.008, 0.032],
-      skyMid: [0.055, 0.024, 0.098],
-      skyGlow: [0.165, 0.035, 0.115],
-      starTint: [0.95, 0.90, 1.00],
-      fireflyA: [1.00, 0.80, 0.42],
-      fireflyB: [1.00, 0.42, 0.66],
-      bloomBoost: 1.0
-    },
-    { // 1: Rose Dusk
+    {
       skyTop: [0.035, 0.012, 0.042],
       skyMid: [0.115, 0.028, 0.088],
       skyGlow: [0.240, 0.060, 0.135],
@@ -439,18 +238,9 @@
       fireflyA: [1.00, 0.72, 0.56],
       fireflyB: [1.00, 0.52, 0.76],
       bloomBoost: 1.08
-    },
-    { // 2: Moonlit Pearl
-      skyTop: [0.010, 0.020, 0.048],
-      skyMid: [0.045, 0.072, 0.135],
-      skyGlow: [0.115, 0.105, 0.195],
-      starTint: [0.86, 0.94, 1.00],
-      fireflyA: [0.92, 0.94, 1.00],
-      fireflyB: [1.00, 0.68, 0.84],
-      bloomBoost: 0.96
     }
   ];
-  let currentMoodIdx = 0;
+  const currentMoodIdx = 0;
 
   // --- Scene Geometry Data (Stride = 16 floats = 64 bytes, zero-GC Float32 streams) ---
   // aPos(3), aFold(3), aCol(3), aVec(3), aSF(4: seed, flag/sparkle, u, flowerDelay)
@@ -997,6 +787,54 @@
   const STAR_DATA = buildStars(TIERS.high.stars);
   const FIREFLY_DATA = buildFireflies(TIERS.high.fireflies);
 
+  // Sample glowing particle calligraphy above the bouquet:
+  // "Some beautiful flowers" / "for the Most beautiful flower"
+  function buildSentenceData() {
+    if (typeof document.createElement !== 'function') return new Float32Array(0);
+    const cw = 1120, ch = 240;
+    const c2 = document.createElement('canvas');
+    c2.width = cw;
+    c2.height = ch;
+    const g2 = c2.getContext('2d');
+    if (!g2) return new Float32Array(0);
+    g2.clearRect(0, 0, cw, ch);
+    g2.fillStyle = '#ffffff';
+    g2.textAlign = 'center';
+    g2.textBaseline = 'middle';
+    g2.font = 'italic 400 56px Georgia, "Palatino Linotype", "Book Antiqua", serif';
+    g2.fillText('Some beautiful flowers', cw * 0.5, 76);
+    g2.fillText('for the Most beautiful flower', cw * 0.5, 164);
+
+    const img = g2.getImageData(0, 0, cw, ch).data;
+    const raw = [];
+    for (let y = 0; y < ch; y += 2) {
+      for (let x = 0; x < cw; x += 2) {
+        const a = img[(y * cw + x) * 4 + 3];
+        if (a > 105) raw.push([x, y, a / 255]);
+      }
+    }
+    for (let i = raw.length - 1; i > 0; i--) {
+      const j = (rand() * (i + 1)) | 0;
+      const tmp = raw[i]; raw[i] = raw[j]; raw[j] = tmp;
+    }
+    const maxPts = Math.min(4000, raw.length);
+    const out = new Float32Array(maxPts * 8);
+    for (let i = 0; i < maxPts; i++) {
+      const p = raw[i], k = i * 8;
+      const jx = (rand() - 0.5) * 0.65, jy = (rand() - 0.5) * 0.65;
+      out[k]     = (p[0] + jx - cw * 0.5) / (cw * 0.5);
+      out[k + 1] = -(p[1] + jy - ch * 0.5) / (cw * 0.5);
+      out[k + 2] = rnd(-0.95, 0.95);
+      out[k + 3] = rnd(-0.25, 0.96);
+      out[k + 4] = rand();
+      out[k + 5] = rnd(0.92, 1.38) * (0.78 + 0.28 * p[2]);
+      out[k + 6] = p[1] < ch * 0.5 ? 0.0 : 1.0;
+      out[k + 7] = rand();
+    }
+    return out;
+  }
+  const TEXT_DATA = buildSentenceData();
+
   // Touch stardust ring buffer (fixed GPU upload)
   const TRAIL_MAX = TIERS.high.trailMax;
   const TRAIL_FLOATS = 8; // x, y, z, vx, vy, birthTime, size, hue
@@ -1094,7 +932,7 @@
     attribute vec3 aPos, aFold, aCol, aVec;
     attribute vec4 aSF; // x: seed, y: flag, z: u, w: delay
     uniform mat3 uR;
-    uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uBloom, uFocus, uZoom, uBokeh;
+    uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uBloom, uFocus, uZoom, uBokeh, uYOff;
     uniform vec3 uPtr, uPtrVel, uRipPos;
     uniform float uPtrAct, uRipT, uGather;
     varying vec4 vC;
@@ -1149,7 +987,7 @@
 
       vec3 q = uR * p;
       float w = max(1.5, 6.0 - q.z);
-      gl_Position = vec4(q.x * uF / uAsp, (q.y + 0.08) * uF, (-q.z * 0.14 - uBias) * w, w);
+      gl_Position = vec4(q.x * uF / uAsp, (q.y + uYOff) * uF, (-q.z * 0.14 - uBias) * w, w);
 
       // Circle-of-confusion bokeh calculation
       float camDist = w;
@@ -1208,7 +1046,7 @@
     attribute vec3 aPos, aFold, aCol, aVec; // aFold=origin, aVec=[speed, rotPh, idxNorm]
     attribute vec4 aSF; // seed, av, u, rand
     uniform mat3 uR;
-    uniform float uT, uF, uAsp, uPs, uZoom, uBloom;
+    uniform float uT, uF, uAsp, uPs, uZoom, uBloom, uYOff;
     varying vec4 vC;
     void main() {
       float t = uT * aVec.x + aSF.w * 12.0;
@@ -1226,20 +1064,20 @@
       vec3 worldPos = vec3(aFold.x + swayX, yWrap, aFold.z + swayZ) + lp;
       vec3 q = uR * worldPos;
       float w = max(1.5, 6.0 - q.z);
-      gl_Position = vec4(q.x * uF / uAsp, (q.y + 0.08) * uF, (-q.z * 0.14) * w, w);
+      gl_Position = vec4(q.x * uF / uAsp, (q.y + uYOff) * uF, (-q.z * 0.14) * w, w);
       gl_PointSize = clamp(uPs * (6.0 / w) * sqrt(uZoom) * 1.1, 1.1, 10.0);
 
       float edgeFade = smoothstep(-2.6, -1.8, yWrap) * (1.0 - smoothstep(1.9, 2.6, yWrap));
       vC = vec4(aCol, edgeFade * smoothstep(0.15, 0.85, uBloom) * 0.86);
     }`;
 
-  // Fireflies + Heart Gather
+  // Fireflies + Upper-Sky Halo Gather around the message
   const FLY_VS = `
     precision highp float;
-    attribute vec4 aFlyA; // x, y, z, heartTh
+    attribute vec4 aFlyA; // x, y, z, theta
     attribute vec4 aFlyB; // seed, size, speed, hueMix
     uniform mat3 uR;
-    uniform float uT, uF, uAsp, uDpr, uZoom, uGather;
+    uniform float uT, uF, uAsp, uDpr, uZoom, uGather, uYOff;
     uniform vec3 uColorA, uColorB;
     varying vec4 vC;
     void main() {
@@ -1250,29 +1088,62 @@
       freePos.y = mod(freePos.y + 2.2, 4.4) - 2.2;
       freePos.z += cos(uT * 0.32 * spd + s * 23.0) * 0.38;
 
-      // 3D Heart halo framing the bouquet
-      float th = aFlyA.w + uT * 0.16;
-      float st = sin(th), ct = cos(th);
-      float hx = 16.0 * st * st * st;
-      float hy = 13.0 * ct - 5.0 * cos(2.0 * th) - 2.0 * cos(3.0 * th) - cos(4.0 * th);
-      float spread = 0.032 + 0.045 * sin(s * 31.0 + uT * 0.9);
-      vec3 heartPos = vec3(
-        hx * 0.132 + sin(s * 43.0 + uT) * spread,
-        hy * 0.132 + 0.12 + cos(s * 29.0 + uT) * spread,
-        -0.45 + sin(th * 2.0 + s * 17.0) * 0.14
+      vec3 q = uR * freePos;
+      float w = max(1.5, 6.0 - q.z);
+      vec2 freeNdc = vec2(q.x * uF / uAsp, (q.y + uYOff) * uF) / w;
+
+      // Soft glowing firefly halo framing the sentence above the bouquet
+      float th = aFlyA.w + uT * 0.14;
+      float rx = uAsp < 1.0 ? 0.86 : 0.48;
+      float ry = uAsp < 1.0 ? 0.14 : 0.17;
+      float cy = uAsp < 1.0 ? 0.66 : 0.72;
+      vec2 haloNdc = vec2(
+        cos(th) * (rx + 0.08 * sin(s * 23.0 + uT * 0.8)),
+        cy + sin(th) * (ry + 0.04 * cos(s * 17.0 + uT * 0.7))
       );
 
       float g = smoothstep(0.0, 1.0, uGather);
-      vec3 p = mix(freePos, heartPos, g);
-
-      vec3 q = uR * p;
-      float w = max(1.5, 6.0 - q.z);
-      gl_Position = vec4(q.x * uF / uAsp, (q.y + 0.08) * uF, (-q.z * 0.14) * w, w);
+      vec2 ndc = mix(freeNdc, haloNdc, g * 0.85);
+      gl_Position = vec4(ndc, (-q.z * 0.14) * (1.0 - g), 1.0);
 
       float twinkle = 0.45 + 0.55 * sin(uT * (1.8 + spd) + s * 40.0);
-      gl_PointSize = clamp((3.8 + aFlyB.y * 4.5) * uDpr * (6.0 / w) * sqrt(uZoom) * (0.7 + 0.55 * twinkle + 0.55 * g), 1.5, 24.0);
+      gl_PointSize = clamp((3.6 + aFlyB.y * 4.2) * uDpr * (6.0 / w) * sqrt(uZoom) * (0.7 + 0.5 * twinkle), 1.5, 22.0);
       vec3 col = mix(uColorA, uColorB, aFlyB.w);
-      vC = vec4(col * (1.0 + 0.55 * g), (0.38 + 0.52 * twinkle) * (0.72 + 0.28 * g));
+      vC = vec4(col * (1.0 + 0.25 * g), (0.38 + 0.52 * twinkle) * (0.78 - 0.18 * g));
+    }`;
+
+  // Glowing Stardust Sentence Particles above the bouquet
+  const TEXT_VS = `
+    precision highp float;
+    attribute vec4 aTxtA; // tx, ty, sx, sy
+    attribute vec4 aTxtB; // seed, size, lineNorm, hue
+    uniform float uT, uAsp, uDpr, uGather;
+    uniform vec3 uColorA, uColorB;
+    varying vec4 vC;
+    void main() {
+      if (uGather < 0.005) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        gl_PointSize = 0.0;
+        vC = vec4(0.0);
+        return;
+      }
+      float s = aTxtB.x;
+      float g = smoothstep(0.0, 1.0, clamp((uGather - s * 0.22) / 0.78, 0.0, 1.0));
+      float halfW = uAsp < 1.0 ? 0.96 : min(0.56, 0.88 / uAsp);
+      float centerY = uAsp < 1.0 ? 0.67 : 0.73;
+      vec2 target = vec2(aTxtA.x * halfW, centerY + aTxtA.y * halfW * uAsp);
+
+      float swirl = sin(3.14159265 * g);
+      float ang = s * 12.566 + uT * 0.9;
+      vec2 pos = mix(aTxtA.zw, target, g) + vec2(cos(ang), sin(ang)) * swirl * (0.12 + 0.10 * s);
+      pos += vec2(sin(uT * 1.4 + s * 30.0), cos(uT * 1.1 + s * 23.0)) * 0.0018 * g;
+
+      gl_Position = vec4(pos, 0.0, 1.0);
+      float shimmer = 0.84 + 0.22 * sin(uT * 2.2 - aTxtA.x * 5.0 + s * 16.0);
+      float ptScale = uAsp < 1.0 ? 0.95 : 1.65;
+      gl_PointSize = clamp((aTxtB.y * ptScale) * uDpr * (0.68 + 0.36 * g), 1.15, 5.2);
+      vec3 baseTone = mix(vec3(1.0, 0.94, 0.88), mix(uColorA, uColorB, aTxtB.w), 0.38);
+      vC = vec4(baseTone * shimmer * 1.12, g * (0.78 + 0.22 * shimmer));
     }`;
 
   // Touch Stardust Trail
@@ -1281,7 +1152,7 @@
     attribute vec4 aTrA; // x, y, z, vx
     attribute vec4 aTrB; // vy, birth, size, hue
     uniform mat3 uR;
-    uniform float uT, uF, uAsp, uDpr, uZoom;
+    uniform float uT, uF, uAsp, uDpr, uZoom, uYOff;
     uniform vec3 uColorA, uColorB;
     varying vec4 vC;
     void main() {
@@ -1296,7 +1167,7 @@
       vec3 p = aTrA.xyz + vec3(aTrA.w, aTrB.x + 0.22, 0.0) * age;
       vec3 q = uR * p;
       float w = max(1.5, 6.0 - q.z);
-      gl_Position = vec4(q.x * uF / uAsp, (q.y + 0.08) * uF, (-q.z * 0.14) * w, w);
+      gl_Position = vec4(q.x * uF / uAsp, (q.y + uYOff) * uF, (-q.z * 0.14) * w, w);
       gl_PointSize = clamp(aTrB.z * uDpr * (6.0 / w) * sqrt(uZoom) * (0.4 + 0.9 * life), 1.0, 22.0);
       vec3 col = mix(uColorA, uColorB, aTrB.w);
       vC = vec4(col * 1.25, life * life * 0.85);
@@ -1377,6 +1248,7 @@
       spark: makeProgram(FLOWER_VS, SPARKLE_FS),
       petal: makeProgram(PETAL_VS, FLOWER_PTS_FS),
       fly: makeProgram(FLY_VS, GLOW_SPRITE_FS),
+      text: makeProgram(TEXT_VS, GLOW_SPRITE_FS),
       trail: makeProgram(TRAIL_VS, GLOW_SPRITE_FS),
       thresh: makeProgram(POST_VS, THRESH_FS),
       blur: makeProgram(POST_VS, BLUR_FS),
@@ -1409,6 +1281,7 @@
       petals: { b: makeBuf(PETALS.view()), n: PETALS.count },
       stars: { b: makeBuf(STAR_DATA), n: STAR_DATA.length / 7 },
       flies: { b: makeBuf(FIREFLY_DATA), n: FIREFLY_DATA.length / 8 },
+      text: { b: makeBuf(TEXT_DATA), n: TEXT_DATA.length / 8 },
       trail: { b: makeBuf(trailData, gl.DYNAMIC_DRAW), n: TRAIL_MAX },
     };
   }
@@ -1525,230 +1398,54 @@
   }
   addEventListener('resize', resize);
 
-  // --- Generative Web Audio Romantic Soundscape ---
-  const AudioEngine = (() => {
-    let ctx = null;
-    let enabled = false;
-    let unlocked = false;
-    let master = null, padFilter = null, padGain = null, wetGain = null;
-    let padOscs = [];
-    let chimeTimer = null, chordTimer = null;
-    let chordIdx = 0;
-    let lastTouchNoteAt = 0;
+  // --- MP3 Autoplay Engine (seamless gesture unlock on strict mobile browsers) ---
+  const MusicPlayer = (() => {
+    const el = document.getElementById('bgm');
+    let started = false;
+    let unbinders = [];
 
-    // Warm Fmaj9 -> Dm9 -> Bbmaj7sus2 -> C6/9 progression (Hz)
-    const CHORDS = [
-      [174.61, 261.63, 329.63, 392.00], // F3, C4, E4, G4 (Fmaj9)
-      [146.83, 220.00, 329.63, 349.23], // D3, A3, E4, F4 (Dm9)
-      [116.54, 233.08, 261.63, 349.23], // Bb2, Bb3, C4, F4 (Bbmaj7sus2)
-      [130.81, 220.00, 293.66, 329.63], // C3, A3, D4, E4 (C6/9)
-    ];
-    // Lydian / Pentatonic upper harp frequencies
-    const HARP_NOTES = [
-      349.23, 392.00, 440.00, 523.25, 587.33, 659.25,
-      783.99, 880.00, 1046.50, 1174.66, 1318.51
-    ];
-
-    function initGraph() {
-      if (ctx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      ctx = new AC();
-
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -16;
-      comp.knee.value = 18;
-      comp.ratio.value = 4;
-
-      master = ctx.createGain();
-      master.gain.value = 0.0001;
-      master.connect(comp);
-      comp.connect(ctx.destination);
-
-      // Gentle damped echo for dreamy space
-      const delay = ctx.createDelay(1.0);
-      delay.delayTime.value = 0.42;
-      const fb = ctx.createGain();
-      fb.gain.value = 0.36;
-      const damp = ctx.createBiquadFilter();
-      damp.type = 'lowpass';
-      damp.frequency.value = 1350;
-
-      wetGain = ctx.createGain();
-      wetGain.gain.value = 0.48;
-      wetGain.connect(delay);
-      delay.connect(damp);
-      damp.connect(fb);
-      fb.connect(delay);
-      damp.connect(master);
-
-      // Warm Pad Layer
-      padGain = ctx.createGain();
-      padGain.gain.value = 0.0;
-      padFilter = ctx.createBiquadFilter();
-      padFilter.type = 'lowpass';
-      padFilter.frequency.value = 340;
-      padFilter.Q.value = 0.7;
-      padGain.connect(padFilter);
-      padFilter.connect(master);
-
-      const chord = CHORDS[0];
-      chord.forEach((f, i) => {
-        const osc = ctx.createOscillator();
-        osc.type = i % 2 === 0 ? 'triangle' : 'sine';
-        osc.frequency.value = f;
-        osc.detune.value = (i - 1.5) * 3.5;
-
-        const lfo = ctx.createOscillator();
-        lfo.frequency.value = 0.08 + i * 0.025;
-        const lfoG = ctx.createGain();
-        lfoG.gain.value = 1.4;
-        lfo.connect(lfoG);
-        lfoG.connect(osc.frequency);
-        lfo.start();
-
-        const g = ctx.createGain();
-        g.gain.value = i === 0 ? 0.28 : 0.19;
-        osc.connect(g);
-        g.connect(padGain);
-        osc.start();
-        padOscs.push(osc);
-      });
+    function clearUnlock() {
+      unbinders.forEach(fn => fn());
+      unbinders = [];
     }
 
-    function playPluck(freq, vol = 0.06, decay = 3.9, delayOffset = 0) {
-      if (!ctx || !enabled || ctx.state !== 'running') return;
-      const now = ctx.currentTime + delayOffset;
-
-      const ng = ctx.createGain();
-      ng.gain.setValueAtTime(0.0001, now);
-      ng.gain.linearRampToValueAtTime(vol, now + 0.022);
-      ng.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-
-      const o1 = ctx.createOscillator();
-      const o2 = ctx.createOscillator();
-      o1.type = 'sine';
-      o2.type = 'triangle';
-      o1.frequency.setValueAtTime(freq, now);
-      o2.frequency.setValueAtTime(freq * 2.0, now);
-      o2.detune.setValueAtTime(4, now);
-
-      const g2 = ctx.createGain();
-      g2.gain.value = 0.18;
-
-      o1.connect(ng);
-      o2.connect(g2);
-      g2.connect(ng);
-
-      if (ctx.createStereoPanner) {
-        const pan = ctx.createStereoPanner();
-        pan.pan.setValueAtTime(Math.random() * 1.2 - 0.6, now);
-        ng.connect(pan);
-        pan.connect(master);
-        pan.connect(wetGain);
+    function tryPlay() {
+      if (!el || typeof el.play !== 'function') return;
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          started = true;
+          clearUnlock();
+        }).catch(() => {});
       } else {
-        ng.connect(master);
-        ng.connect(wetGain);
+        started = true;
+        clearUnlock();
       }
-
-      o1.start(now);
-      o2.start(now);
-      o1.stop(now + decay + 0.1);
-      o2.stop(now + decay + 0.1);
     }
 
-    function scheduleChimes() {
-      clearTimeout(chimeTimer);
-      if (!enabled) return;
-      const note = HARP_NOTES[(Math.random() * HARP_NOTES.length) | 0];
-      playPluck(note, 0.042 + Math.random() * 0.03, 3.6 + Math.random() * 1.4);
-      if (Math.random() < 0.28) {
-        const harm = HARP_NOTES[Math.min(HARP_NOTES.length - 1, ((Math.random() * HARP_NOTES.length) | 0))];
-        playPluck(harm, 0.028, 3.4, 0.19);
-      }
-      chimeTimer = setTimeout(scheduleChimes, 1200 + Math.random() * 2000);
-    }
-
-    function scheduleChords() {
-      clearInterval(chordTimer);
-      if (!enabled) return;
-      chordTimer = setInterval(() => {
-        if (!ctx || !enabled || ctx.state !== 'running') return;
-        chordIdx = (chordIdx + 1) % CHORDS.length;
-        const next = CHORDS[chordIdx];
-        const t = ctx.currentTime;
-        padOscs.forEach((o, i) => o.frequency.setTargetAtTime(next[i], t, 2.2));
-      }, 13500);
-    }
-
-    function unlockAndStart() {
-      initGraph();
-      if (!ctx) return Promise.resolve(false);
-      return ctx.resume().then(() => {
-        unlocked = true;
-        if (enabled) {
-          const t = ctx.currentTime;
-          master.gain.cancelScheduledValues(t);
-          master.gain.setTargetAtTime(0.85, t, 0.5);
-          padGain.gain.setTargetAtTime(0.32, t, 1.4);
-          scheduleChimes();
-          scheduleChords();
-        }
-        return true;
-      }).catch(() => false);
-    }
+    const events = ['pointerdown', 'touchend', 'click', 'keydown'];
+    const onGesture = () => { tryPlay(); };
+    events.forEach(ev => {
+      document.addEventListener(ev, onGesture, { passive: true });
+      unbinders.push(() => document.removeEventListener(ev, onGesture));
+    });
+    tryPlay();
 
     return {
-      isEnabled: () => enabled,
-      toggle() {
-        enabled = !enabled;
-        if (enabled) {
-          unlockAndStart();
-        } else if (ctx) {
-          const t = ctx.currentTime;
-          master.gain.setTargetAtTime(0.0001, t, 0.25);
-          padGain.gain.setTargetAtTime(0.0001, t, 0.25);
-          clearTimeout(chimeTimer);
-          clearInterval(chordTimer);
-        }
-        return enabled;
-      },
-      unlockIfActive() {
-        if (enabled && ctx && ctx.state !== 'running') unlockAndStart();
-      },
-      bloomArpeggio() {
-        if (!enabled || !ctx || ctx.state !== 'running') return;
-        [0, 2, 3, 5, 8].forEach((idx, k) => {
-          playPluck(HARP_NOTES[idx], 0.045, 4.2, k * 0.16);
-        });
-      },
-      touchSparkle(strong = false) {
-        if (!enabled || !ctx || ctx.state !== 'running') return;
-        const nowMs = performance.now();
-        if (!strong && nowMs - lastTouchNoteAt < 220) return;
-        lastTouchNoteAt = nowMs;
-        const idx = 5 + ((Math.random() * 6) | 0);
-        playPluck(HARP_NOTES[idx], strong ? 0.055 : 0.028, strong ? 4.0 : 2.6);
-      },
-      setWarmth(gatherAmt) {
-        if (!ctx || !enabled || !padFilter) return;
-        padFilter.frequency.setTargetAtTime(340 + gatherAmt * 290, ctx.currentTime, 0.4);
-      },
+      tryPlay,
+      isStarted: () => started,
       onVisibility(hidden) {
-        if (!ctx) return;
+        if (!el) return;
         if (hidden) {
-          if (ctx.state === 'running') ctx.suspend();
-          clearTimeout(chimeTimer);
-        } else if (enabled && unlocked) {
-          ctx.resume().then(() => {
-            if (enabled) scheduleChimes();
-          });
+          if (typeof el.pause === 'function') el.pause();
+        } else if (started) {
+          tryPlay();
         }
       }
     };
   })();
 
-  // --- Camera, Orbit, Zoom, Breeze & Heart State ---
+  // --- Camera, Orbit, Zoom, Breeze & Message State ---
   let yaw = 0, pitch = 0, targetYaw = 0, targetPitch = 0;
   let zoom = 1.0, targetZoom = 1.0;
   let ptrX = 0, ptrY = 0, ptrAct = 0, ptrTargetAct = 0;
@@ -1760,10 +1457,11 @@
   let bloomProg = reducedMotion ? 1.0 : 0.0;
   let bloomSpeed = reducedMotion ? 1.0 : 0.26; // ~3.8s full blossom
 
-  // Gather starlight heart state
+  // Gather message state
   let holdGather = false;
   let toggleGather = false;
   let gatherVal = 0.0;
+  let lastTapAt = 0;
 
   // Pointer & Multi-Touch tracking
   const pointers = new Map();
@@ -1771,29 +1469,23 @@
   let hasInteracted = false;
 
   const hintEl = document.getElementById('hint');
+  const srMsg = document.getElementById('srMsg');
   const uiEl = document.getElementById('ui');
-  const btnSound = document.getElementById('btnSound');
   const btnBloom = document.getElementById('btnBloom');
   const bloomArc = document.getElementById('bloomArc');
   const btnHeart = document.getElementById('btnHeart');
-  const btnSettings = document.getElementById('btnSettings');
-  const popover = document.getElementById('popover');
-  const tierLabel = document.getElementById('tierLabel');
-  const fpsLabel = document.getElementById('fpsLabel');
 
   hintEl.textContent = isMobile
-    ? 'Drag to orbit · Pinch to zoom · Hold for starlight'
-    : 'Drag to orbit · Scroll to zoom · Hold for starlight';
+    ? 'Tap anywhere to listen · Drag to orbit · Hold heart for message'
+    : 'Drag to orbit · Scroll to zoom · Press heart for message';
   setTimeout(() => { if (!hasInteracted) hintEl.classList.add('visible'); }, 1200);
-  setTimeout(() => { hintEl.classList.remove('visible'); }, 7600);
+  setTimeout(() => { hintEl.classList.remove('visible'); }, 7800);
 
   let idleTimer = null;
   function wakeUI() {
     uiEl.classList.remove('idle');
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => {
-      if (!uiEl.classList.contains('open')) uiEl.classList.add('idle');
-    }, 5000);
+    idleTimer = setTimeout(() => { uiEl.classList.add('idle'); }, 5000);
   }
   wakeUI();
 
@@ -1803,6 +1495,7 @@
       hintEl.classList.remove('visible');
     }
     wakeUI();
+    MusicPlayer.tryPlay();
   }
 
   function updateBloomBtnVisual() {
@@ -1812,6 +1505,20 @@
     btnBloom.setAttribute('data-tip', isOpenOrOpening ? 'Fold to Buds' : 'Unfurl Lilies');
     const circ = 109.96;
     bloomArc.style.strokeDashoffset = (circ * (1 - clamp(bloomProg, 0, 1))).toFixed(2);
+  }
+
+  function announceMessage(active) {
+    if (!srMsg) return;
+    srMsg.textContent = active ? 'Some beautiful flowers for the Most beautiful flower' : '';
+  }
+
+  function viewParams(w = cv.width, h = cv.height) {
+    const asp = w / h;
+    const gatherZoom = mix(1.0, asp < 1.0 ? 0.90 : 0.76, gatherVal);
+    const effZoom = zoom * gatherZoom;
+    const fLen = Math.min(6 / 2.25, (6 * asp) / 1.95) * effZoom;
+    const yOff = mix(0.08, asp < 1.0 ? -0.18 : -0.48, gatherVal);
+    return { asp, effZoom, fLen, yOff };
   }
 
   function screenToNorm(cx, cy) {
@@ -1826,7 +1533,6 @@
 
   cv.addEventListener('pointerdown', e => {
     markInteracted();
-    if (uiEl.classList.contains('open')) closePopover();
     cv.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -1842,7 +1548,7 @@
       pressTimer = setTimeout(() => {
         if (pointers.size === 1 && dragMoved < 10) {
           holdGather = true;
-          AudioEngine.touchSparkle(true);
+          announceMessage(true);
         }
       }, 340);
     } else if (pointers.size === 2) {
@@ -1864,10 +1570,8 @@
     ptrVX = clamp(ptrVX + dxN * 6.0, -1.6, 1.6);
     ptrVY = clamp(ptrVY + dyN * 6.0, -1.6, 1.6);
 
-    // Emit stardust trail when dragging or moving on desktop
     if (pointers.size === 1 || (!isMobile && Math.hypot(dxN, dyN) > 0.008)) {
       spawnTrail(nx, ny, dxN * 1.4, dyN * 1.4);
-      if (pointers.size === 1 && dragMoved > 14) AudioEngine.touchSparkle(false);
     }
 
     if (!prev) return;
@@ -1885,7 +1589,7 @@
       const dist = pinchDistance();
       if (lastPinchDist > 0) {
         const delta = (dist - lastPinchDist) / Math.min(W, H);
-        targetZoom = clamp(targetZoom + delta * 1.8, 0.72, 1.95);
+        targetZoom = clamp(targetZoom + delta * 1.8, 0.72, 1.75);
       }
       lastPinchDist = dist;
     }
@@ -1893,21 +1597,28 @@
 
   function endPointer(e) {
     clearTimeout(pressTimer);
-    const wasTap = pointers.size === 1 && dragMoved < 10 && !holdGather && (performance.now() - downAt) < 320;
+    const nowMs = performance.now();
+    const wasTap = pointers.size === 1 && dragMoved < 10 && !holdGather && (nowMs - downAt) < 320;
     pointers.delete(e.pointerId);
     if (pointers.size === 0) {
       cv.classList.remove('dragging');
-      holdGather = false;
+      if (holdGather) {
+        holdGather = false;
+        announceMessage(toggleGather);
+      }
       ptrTargetAct = isMobile ? 0.0 : 0.35;
     } else if (pointers.size === 1) {
       lastPinchDist = 0;
     }
     if (wasTap) {
+      if (nowMs - lastTapAt < 300) {
+        targetYaw = 0; targetPitch = 0; targetZoom = 1.0;
+      }
+      lastTapAt = nowMs;
       const [nx, ny] = screenToNorm(e.clientX, e.clientY);
-      const asp = cv.width / cv.height;
-      const fLen = Math.min(6 / 2.25, (6 * asp) / 1.95) * zoom;
+      const { asp, fLen, yOff } = viewParams();
       const wx = (nx * 5.75 * asp) / fLen;
-      const wy = (ny * 5.75) / fLen - 0.08;
+      const wy = (ny * 5.75) / fLen - yOff;
       const wz = 0.25;
       ripPos = [
         R[0] * wx + R[1] * wy + R[2] * wz,
@@ -1919,8 +1630,6 @@
         const a = (k / 10) * TAU;
         spawnTrail(nx, ny, Math.cos(a) * 0.25, Math.sin(a) * 0.25);
       }
-      AudioEngine.unlockIfActive();
-      AudioEngine.touchSparkle(true);
     }
   }
   cv.addEventListener('pointerup', endPointer);
@@ -1930,19 +1639,10 @@
   cv.addEventListener('wheel', e => {
     e.preventDefault();
     markInteracted();
-    targetZoom = clamp(targetZoom - e.deltaY * 0.0011, 0.72, 1.95);
+    targetZoom = clamp(targetZoom - e.deltaY * 0.0011, 0.72, 1.75);
   }, { passive: false });
 
   // --- UI Dock Controls ---
-  btnSound.addEventListener('click', () => {
-    markInteracted();
-    btnSound.classList.remove('pulse-invite');
-    const on = AudioEngine.toggle();
-    btnSound.classList.toggle('active', on);
-    btnSound.setAttribute('aria-pressed', String(on));
-    if (on && bloomProg < 0.8) AudioEngine.bloomArpeggio();
-  });
-
   btnBloom.addEventListener('click', () => {
     markInteracted();
     if (bloomProg > 0.75) {
@@ -1951,7 +1651,6 @@
     } else {
       bloomTarget = 1.0;
       bloomSpeed = 0.26;
-      AudioEngine.bloomArpeggio();
     }
   });
 
@@ -1960,78 +1659,23 @@
     toggleGather = !toggleGather;
     btnHeart.classList.toggle('active', toggleGather);
     btnHeart.setAttribute('aria-pressed', String(toggleGather));
-    if (toggleGather) AudioEngine.touchSparkle(true);
+    announceMessage(toggleGather || holdGather);
   });
 
-  function openPopover() {
-    uiEl.classList.add('open');
-    popover.setAttribute('aria-hidden', 'false');
-    btnSettings.setAttribute('aria-expanded', 'true');
-    btnSettings.classList.add('active');
-  }
-  function closePopover() {
-    uiEl.classList.remove('open');
-    popover.setAttribute('aria-hidden', 'true');
-    btnSettings.setAttribute('aria-expanded', 'false');
-    btnSettings.classList.remove('active');
-  }
-  btnSettings.addEventListener('click', e => {
-    e.stopPropagation();
-    markInteracted();
-    uiEl.classList.contains('open') ? closePopover() : openPopover();
-  });
-  document.addEventListener('click', e => {
-    if (uiEl.classList.contains('open') && !uiEl.contains(e.target)) closePopover();
-  });
-
-  document.getElementById('moodSwatches').addEventListener('click', e => {
-    const btn = e.target.closest('.swatch');
-    if (!btn) return;
-    currentMoodIdx = Number(btn.dataset.mood) || 0;
-    document.querySelectorAll('#moodSwatches .swatch').forEach(s => s.classList.toggle('active', s === btn));
-  });
-
-  function applyQualityMode(q) {
-    qualitySetting = q;
-    document.querySelectorAll('#qualitySeg button').forEach(b => b.classList.toggle('active', b.dataset.q === q));
-    if (q === 'auto') {
-      activeTierKey = detectInitialTier();
-    } else if (q === 'rich') {
-      activeTierKey = 'high';
-    } else {
-      activeTierKey = 'eco';
-    }
-    cfg = { ...TIERS[activeTierKey] };
-    tierLabel.textContent = `Tier: ${qualitySetting === 'auto' ? 'Auto · ' : ''}${cfg.name}`;
-    resize();
-  }
-  applyQualityMode('auto');
-
-  document.getElementById('qualitySeg').addEventListener('click', e => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    applyQualityMode(btn.dataset.q);
-  });
-
-  document.getElementById('btnReset').addEventListener('click', () => {
-    targetYaw = 0; targetPitch = 0; targetZoom = 1.0;
-    closePopover();
-  });
+  resize();
 
   let paused = false;
   addEventListener('keydown', e => {
     if (e.key === ' ') { paused = !paused; e.preventDefault(); }
-    else if (e.key === 'Escape' && uiEl.classList.contains('open')) closePopover();
   });
 
   // Trail spawner
   function spawnTrail(nx, ny, vx, vy) {
     const i = trailHead * TRAIL_FLOATS;
     trailHead = (trailHead + 1) % cfg.trailMax;
-    const asp = cv.width / cv.height;
-    const fLen = Math.min(6 / 2.25, (6 * asp) / 1.95) * zoom;
+    const { asp, fLen, yOff } = viewParams();
     const wx = (nx * 5.75 * asp) / fLen + (Math.random() - 0.5) * 0.08;
-    const wy = (ny * 5.75) / fLen - 0.08 + (Math.random() - 0.5) * 0.08;
+    const wy = (ny * 5.75) / fLen - yOff + (Math.random() - 0.5) * 0.08;
     const wz = 0.25 + (Math.random() - 0.5) * 0.35;
     // Rotate into bouquet world using transpose of current R
     trailData[i]     = R[0] * wx + R[1] * wy + R[2] * wz;
@@ -2046,20 +1690,17 @@
   }
   for (let i = 0; i < TRAIL_MAX; i++) trailData[i * TRAIL_FLOATS + 5] = -99.0;
 
-  // --- Render Loop, Adaptive FPS Governor & Lifecycle ---
+  // --- Render Loop & Lifecycle ---
   let t = 0, last = performance.now(), rafId = 0, running = true;
   let R = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   let trailDirty = false;
-  let avgDt = 0.0167, slowFrames = 0;
-  let fpsStamp = performance.now(), fpsFrames = 0;
 
   function drawScenePass(targetFB, w, h) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, targetFB);
     gl.viewport(0, 0, w, h);
 
     const mood = MOODS[currentMoodIdx];
-    const asp = w / h;
-    const fLen = Math.min(6 / 2.25, (6 * asp) / 1.95) * zoom;
+    const { asp, effZoom, fLen, yOff } = viewParams(w, h);
     const ps = Math.max(1.5, Math.min(h, w * 1.2) / 900 * 2.25) * cfg.psBoost;
     const focusDist = 5.7;
     const hairAmt = 1.0 + 0.45 * Math.sin(t * 0.55);
@@ -2098,7 +1739,7 @@
 
     // Compute world-space pointer coordinates on front plane
     const wx = (ptrX * 5.75 * asp) / fLen;
-    const wy = (ptrY * 5.75) / fLen - 0.08;
+    const wy = (ptrY * 5.75) / fLen - yOff;
     const wz = 0.25;
     const localPtr = [
       R[0] * wx + R[1] * wy + R[2] * wz,
@@ -2122,8 +1763,9 @@
       gl.uniform1f(prog.U.uHair, hair);
       gl.uniform1f(prog.U.uBloom, bloomProg);
       gl.uniform1f(prog.U.uFocus, focusDist);
-      gl.uniform1f(prog.U.uZoom, zoom);
+      gl.uniform1f(prog.U.uZoom, effZoom);
       gl.uniform1f(prog.U.uBokeh, bokehScale);
+      gl.uniform1f(prog.U.uYOff, yOff);
       gl.uniform3fv(prog.U.uPtr, localPtr);
       gl.uniform3fv(prog.U.uPtrVel, localVel);
       gl.uniform1f(prog.U.uPtrAct, ptrAct);
@@ -2162,12 +1804,13 @@
     gl.uniform1f(P.petal.U.uF, fLen);
     gl.uniform1f(P.petal.U.uAsp, asp);
     gl.uniform1f(P.petal.U.uPs, ps);
-    gl.uniform1f(P.petal.U.uZoom, zoom);
+    gl.uniform1f(P.petal.U.uZoom, effZoom);
     gl.uniform1f(P.petal.U.uBloom, bloomProg);
+    gl.uniform1f(P.petal.U.uYOff, yOff);
     bindFlowerBuffer(P.petal, B.petals.b);
     gl.drawArrays(gl.POINTS, 0, Math.min(cfg.petals * 34, B.petals.n));
 
-    // Additive Soft Bokeh Sparkles + Fireflies + Stardust Trails
+    // Additive Soft Bokeh Sparkles + Fireflies + Sentence Calligraphy + Stardust Trails
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.useProgram(P.spark);
     setFlowerUniforms(P.spark, 1.0, 0.006, 0.0, 0.72);
@@ -2184,11 +1827,29 @@
     gl.uniform1f(P.fly.U.uF, fLen);
     gl.uniform1f(P.fly.U.uAsp, asp);
     gl.uniform1f(P.fly.U.uDpr, DPR);
-    gl.uniform1f(P.fly.U.uZoom, zoom);
+    gl.uniform1f(P.fly.U.uZoom, effZoom);
     gl.uniform1f(P.fly.U.uGather, gatherVal);
+    gl.uniform1f(P.fly.U.uYOff, yOff);
     gl.uniform3fv(P.fly.U.uColorA, mood.fireflyA);
     gl.uniform3fv(P.fly.U.uColorB, mood.fireflyB);
     gl.drawArrays(gl.POINTS, 0, Math.min(cfg.fireflies, B.flies.n));
+
+    if (B.text.n > 0 && gatherVal > 0.005) {
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(P.text);
+      gl.bindBuffer(gl.ARRAY_BUFFER, B.text.b);
+      syncAttrMask((1 << P.text.loc.aTxtA) | (1 << P.text.loc.aTxtB));
+      gl.vertexAttribPointer(P.text.loc.aTxtA, 4, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribPointer(P.text.loc.aTxtB, 4, gl.FLOAT, false, 32, 16);
+      gl.uniform1f(P.text.U.uT, t);
+      gl.uniform1f(P.text.U.uAsp, asp);
+      gl.uniform1f(P.text.U.uDpr, DPR);
+      gl.uniform1f(P.text.U.uGather, gatherVal);
+      gl.uniform3fv(P.text.U.uColorA, mood.fireflyA);
+      gl.uniform3fv(P.text.U.uColorB, mood.fireflyB);
+      gl.drawArrays(gl.POINTS, 0, B.text.n);
+      gl.enable(gl.DEPTH_TEST);
+    }
 
     gl.useProgram(P.trail);
     gl.bindBuffer(gl.ARRAY_BUFFER, B.trail.b);
@@ -2204,7 +1865,8 @@
     gl.uniform1f(P.trail.U.uF, fLen);
     gl.uniform1f(P.trail.U.uAsp, asp);
     gl.uniform1f(P.trail.U.uDpr, DPR);
-    gl.uniform1f(P.trail.U.uZoom, zoom);
+    gl.uniform1f(P.trail.U.uZoom, effZoom);
+    gl.uniform1f(P.trail.U.uYOff, yOff);
     gl.uniform3fv(P.trail.U.uColorA, mood.fireflyA);
     gl.uniform3fv(P.trail.U.uColorB, mood.fireflyB);
     gl.drawArrays(gl.POINTS, 0, cfg.trailMax);
@@ -2218,28 +1880,6 @@
     const rawDt = (now - last) / 1000;
     const dt = Math.min(0.05, Math.max(0.001, rawDt));
     last = now;
-
-    // Adaptive FPS Governor (Auto tier)
-    avgDt = avgDt * 0.92 + rawDt * 0.08;
-    fpsFrames++;
-    if (now - fpsStamp >= 500) {
-      const fps = Math.round((fpsFrames * 1000) / (now - fpsStamp));
-      fpsLabel.textContent = `${fps} fps`;
-      fpsFrames = 0;
-      fpsStamp = now;
-      if (qualitySetting === 'auto' && avgDt > 0.028) {
-        slowFrames++;
-        if (slowFrames >= 3 && activeTierKey !== 'eco') {
-          activeTierKey = activeTierKey === 'high' ? 'balanced' : 'eco';
-          cfg = { ...TIERS[activeTierKey] };
-          tierLabel.textContent = `Tier: Auto · ${cfg.name}`;
-          resize();
-          slowFrames = 0;
-        }
-      } else {
-        slowFrames = Math.max(0, slowFrames - 1);
-      }
-    }
 
     if (!paused) {
       t = (t + dt) % 3600;
@@ -2267,8 +1907,7 @@
     ptrVY *= Math.exp(-9 * dt);
 
     const gatherGoal = (holdGather || toggleGather) ? 1.0 : 0.0;
-    gatherVal += (gatherGoal - gatherVal) * (1 - Math.exp(-4.5 * dt));
-    AudioEngine.setWarmth(gatherVal);
+    gatherVal += (gatherGoal - gatherVal) * (1 - Math.exp(-3.6 * dt));
 
     const swayAmt = reducedMotion ? 0.25 : 1.0;
     const ay = Math.sin(t * 0.23) * 0.10 * swayAmt + yaw + (pointers.size === 0 ? ptrX * 0.12 : 0);
@@ -2319,7 +1958,7 @@
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, FBO.ppTex[0]);
       gl.uniform1i(P.comp.U.uBloom, 1);
-      gl.uniform1f(P.comp.U.uBloomAmt, MOODS[currentMoodIdx].bloomBoost * (0.48 + 0.20 * gatherVal));
+      gl.uniform1f(P.comp.U.uBloomAmt, MOODS[currentMoodIdx].bloomBoost * (0.48 + 0.16 * gatherVal));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     } else {
       drawScenePass(null, cv.width, cv.height);
@@ -2331,7 +1970,7 @@
   // Visibility & WebGL context loss resilience
   document.addEventListener('visibilitychange', () => {
     const hidden = document.hidden;
-    AudioEngine.onVisibility(hidden);
+    MusicPlayer.onVisibility(hidden);
     if (hidden) {
       running = false;
       cancelAnimationFrame(rafId);
